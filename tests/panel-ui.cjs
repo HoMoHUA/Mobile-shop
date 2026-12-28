@@ -60,6 +60,21 @@ async function run() {
     await p.click('#btn-retry');
     await p.waitForSelector('#btn-retry', { state: 'detached' });
     verify(!await p.isVisible('#btn-retry') && await p.isVisible('.ms-card'), 'retry clears error');
+    const mobile = await browser.newPage({ viewport: { width: 390, height: 640 }, isMobile: true, hasTouch: true });
+    mobile.setDefaultTimeout(5000);
+    await mobile.goto(base + '/login');
+    await mobile.tap('.ms-demo-btn[data-u="aryan"]');
+    await mobile.tap('#login-submit');
+    await mobile.waitForSelector('.ms-card');
+    await mobile.tap('#dock-new-order');
+    await mobile.waitForSelector('#new-order-sheet.is-open');
+    await mobile.locator('#no-submit').click({ trial: true });
+    verify(await mobile.isVisible('#new-order-sheet.is-open') && await mobile.locator('#dock-new-order').count() === 1, 'single touch keeps intake open');
+    await mobile.keyboard.press('Escape');
+    await mobile.waitForSelector('#new-order-sheet', { state: 'hidden' });
+    await mobile.tap('#dock-tabs > [data-view="table"]');
+    await mobile.waitForSelector('#orders-table');
+    verify(await mobile.isVisible('#orders-table'), 'touch selects table');
     assert.deepEqual(failures, []);
   } finally { await browser.close(); }
 }

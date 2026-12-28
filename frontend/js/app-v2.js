@@ -283,16 +283,36 @@
     const dockAcc = document.getElementById('dock-status');
     if (dockBar && H.lensTabs && !dockBar.querySelector('.hm7-lens')) {
       const dockItems = Array.from(dockBar.querySelectorAll('.hm7-tabs__item'));
+      // The lens handles pointerup. A touch can then synthesize a second click
+      // on the newly opened backdrop or on a newly rendered navigation item.
+      dockBar.addEventListener('pointerup', event => {
+        if (event.pointerType !== 'touch') return;
+        const guard = new AbortController();
+        const options = { signal: guard.signal, capture: true, once: true };
+        document.addEventListener('pointerdown', () => guard.abort(), options);
+        document.addEventListener('click', click => {
+          if (click.detail && Math.abs(click.clientX - event.clientX) < 16 && Math.abs(click.clientY - event.clientY) < 16) {
+            click.preventDefault(); click.stopImmediatePropagation();
+          }
+          guard.abort();
+        }, options);
+        setTimeout(() => guard.abort(), 450);
+      }, true);
       let lastDockNav = 0;
       try {
-        H.lensTabs(dockBar, {
+        const lens = H.lensTabs(dockBar, {
           onChange: (idx) => {
             const now = Date.now();
             if (now - lastDockNav < 120) return;
             lastDockNav = now;
             const btn = dockItems[idx];
             if (!btn) return;
-            if (btn.id === 'dock-new-order') { openNewOrderSheet(); return; }
+            if (btn.id === 'dock-new-order') {
+              const active = dockItems.findIndex(item => item.getAttribute('aria-current') === 'page');
+              lens.select(Math.max(0, active), true);
+              openNewOrderSheet();
+              return;
+            }
             const target = btn.getAttribute('data-shell-nav');
             const view = btn.getAttribute('data-view');
             if (target === 'settings') {
@@ -307,6 +327,7 @@
             renderOrdersPage();
           },
         });
+        dockBar.querySelectorAll('.hm7-lens [id]').forEach(copy => copy.removeAttribute('id'));
       } catch (_) {}
     }
     if (dockAcc && H.rim) try { H.rim(dockAcc, 'ring'); } catch (_) {}
