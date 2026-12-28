@@ -1,0 +1,87 @@
+/* Mobile Shop v2 — HM7 (HarmonyOS) Skin with strict :root[data-theme=...] specificity */
+:root[data-theme="light"] {
+  --bg: #eef0fb;
+  --surface: #ffffff;
+  --surface-2: #f6f7fe;
+  --chip: #e5e8fc;
+  --line: #d6daf2;
+  --line-strong: #bfc6ea;
+  --ink: #111433;
+  --ink-2: #2d325c;
+  --muted: #555b86;
+  --subtle: #787ea6;
+  --accent: #2f33e6;
+  --accent-hi: #4a4ff7;
+  --accent-deep: #1b1fb8;
+  --accent-soft: #e6e8ff;
+  --accent-rgb: 47, 51, 230;
+  --on-accent: #ffffff;
+  --ok: #047857;
+  --ok-soft: #dcfce7;
+  --ok-line: #86efac;
+  --warn: #b45309;
+  --warn-soft: #fef3c7;
+  --warn-line: #fcd34d;
+  --danger: #b91c1c;
+  --danger-soft: #fee2e2;
+  --danger-line: #fca5a5;
+  --info: #0369a1;
+  --info-soft: #e0f2fe;
+  --info-line: #7dd3fc;
+  --glass-bg: rgba(255, 255, 255, 0.80);
+  --edge-tint: color-mix(in srgb, var(--bg) 68%, transparent);
+  --stage-grad: linear-gradient(135deg, #2327dc 0%, #3b40f5 52%, #5944f2 100%);
+  --shadow-sm: 0 1px 2px rgba(17, 20, 51, 0.05), 0 4px 12px -6px rgba(17, 20, 51, 0.12);
+  --shadow-md: 0 2px 6px rgba(17, 20, 51, 0.06), 0 16px 34px -18px rgba(47, 51, 230, 0.24);
+  --shadow-stage: 0 20px 44px -22px rgba(35, 39, 220, 0.55);
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #080a19;
+  --surface: #11142d;
+  --surface-2: #181c3b;
+  --chip: #1e234a;
+  --line: #272d59;
+  --line-strong: #3a427a;
+  --ink: #eef0ff;
+  --ink-2: #ced2f5;
+  --muted: #9aa0cb;
+  --subtle: #7880b2;
+  --accent: #7f85ff;
+  --accent-hi: #a0a5ff;
+  --accent-deep: #4f54e8;
+  --accent-soft: #1d2254;
+  --accent-rgb: 127, 133, 255;
+  --on-accent: #090b1d;
+  --ok: #34d399;
+  --ok-soft: #0c2e26;
+  --ok-line: #10b981;
+  --warn: #fbbf24;
+  --warn-soft: #31230a;
+  --warn-line: #d97706;
+  --danger: #f87171;
+  --danger-soft: #36131c;
+  --danger-line: #dc2626;
+  --info: #38bdf8;
+  --info-soft: #0d2538;
+  --info-line: #0284c7;
+  --glass-bg: rgba(17, 20, 45, 0.80);
+  --edge-tint: color-mix(in srgb, var(--bg) 68%, transparent);
+  --stage-grad: linear-gradient(135deg, #1b1fa8 0%, #2f33e6 52%, #4a35c9 100%);
+  --shadow-sm: inset 0 0 0 1px rgba(160, 165, 255, 0.08), 0 8px 20px -12px rgba(0, 0, 0, 0.65);
+  --shadow-md: inset 0 0 0 1px rgba(160, 165, 255, 0.14), 0 22px 44px -20px rgba(0, 0, 0, 0.78);
+  --shadow-stage: 0 22px 48px -22px rgba(0, 0, 0, 0.85);
+  color-scheme: dark;
+}
+
+/* Disable heavy infinite HM7 stage ribbon animation (perf + WCAG contrast rule) */
+:root .hm7-stage::before { display: none !important; }
+:root .hm7-stage {
+  background: var(--stage-grad) !important;
+  box-shadow: var(--shadow-stage) !important;
+}
+:root .hm7-btn--primary {
+  background: var(--accent) !important;
+  color: var(--on-accent) !important;
+}
