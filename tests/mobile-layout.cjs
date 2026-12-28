@@ -62,15 +62,19 @@ assert.ok(base && ['localhost', '127.0.0.1'].includes(new URL(base).hostname));
       await p.waitForTimeout(750);
       assert.ok(await p.locator('.hm7-island__text').evaluate(e => e.scrollWidth <= e.clientWidth));
       assert.equal(await p.locator('.toast').count(), 0);
-      const gear = await p.evaluate(() => {
-        const svg = document.querySelector('#dock-tabs [data-shell-nav="settings"] svg');
-        const path = svg?.querySelector('path');
-        const circle = svg?.querySelector('circle');
-        const vb = svg?.getAttribute('viewBox');
-        return { vb, hasPath: Boolean(path?.getAttribute('d')?.startsWith('M12.22')), hasCircle: Boolean(circle) };
+      const hms = await p.evaluate(async () => {
+        await document.fonts.ready;
+        const fontLoaded = [...document.fonts].some(f => f.family.includes('HMSymbol') && f.status === 'loaded');
+        const gearEl = document.querySelector('#dock-tabs [data-shell-nav="settings"] i.hms.hms-gearshape');
+        const beforeContent = gearEl ? getComputedStyle(gearEl, '::before').content : '';
+        const svgIcons = document.querySelectorAll('svg.icon').length;
+        const allIcons = document.querySelectorAll('i.hms.icon').length;
+        return { fontLoaded, hasGear: Boolean(gearEl), beforeContent, svgIcons, allIcons };
       });
-      assert.equal(gear.vb, '0 0 24 24');
-      assert.ok(gear.hasPath && gear.hasCircle);
+      assert.ok(hms.fontLoaded, 'HMSymbol font must load');
+      assert.ok(hms.hasGear && hms.beforeContent && hms.beforeContent !== 'none', 'settings must use hms-gearshape');
+      assert.equal(hms.svgIcons, 0, 'zero svg.icon fallbacks allowed');
+      assert.ok(hms.allIcons > 0);
       await p.tap('#dock-tabs [data-view="kanban"]');
       await p.waitForSelector('#ms-kb-bar');
       const mainAnim = await p.evaluate(() => document.querySelector('.ms-main').className);

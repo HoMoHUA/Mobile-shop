@@ -14,8 +14,12 @@ html, body {
 a { color: inherit; }
 button, input, select, textarea { font-family: inherit; }
 
-.icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-.icon-sm { width: 15px; height: 15px; }
+.icon { font-size: 19px; width: 1em; height: 1em; --hms-weight: 460; flex: none; }
+.icon-sm { font-size: 16px; --hms-weight: 480; }
+.sidebar .nav-item[aria-current="page"] .icon,
+.nav-dock .hm7-tabs__item.is-active .icon,
+.nav-dock .hm7-tabs__item[aria-current="page"] .icon,
+.ms-view-tabs .tb-it.on .icon { --hms-weight: 660; }
 .ms-mono { font-family: var(--font-mono); direction: ltr; unicode-bidi: isolate; display: inline-block; }
 .ms-code-ltr { direction: ltr; unicode-bidi: isolate; font-family: var(--font-mono); }
 .ms-grow { flex: 1; min-width: 0; }
@@ -441,8 +445,8 @@ button, input, select, textarea { font-family: inherit; }
   border-radius: 18px; color: var(--on-accent); background: linear-gradient(145deg, var(--accent-hi), var(--accent));
   box-shadow: inset 0 1px 1px #fff5, 0 6px 16px rgba(var(--accent-rgb), .18);
 }
-.ms-app-mark > .icon:first-child { width: 33px; height: 33px; }
-.ms-app-mark > .icon:last-child { position: absolute; left: 4px; bottom: 5px; width: 19px; height: 19px; padding: 3px; border-radius: 50%; background: var(--on-accent); color: var(--accent); stroke-width: 3; }
+.ms-app-mark > .icon:first-child { font-size: 34px; width: 1em; height: 1em; --hms-weight: 480; }
+.ms-app-mark > .icon:last-child { position: absolute; left: 4px; bottom: 5px; font-size: 12px; width: 19px; height: 19px; padding: 0; border-radius: 50%; background: var(--on-accent); color: var(--accent); --hms-weight: 760; }
 .ms-login-card .ms-field { gap: 6px; }
 .ms-login-card .cm-input { height: 48px; font-size: 16px; text-align: right; border-width: 1px; background: var(--surface-2); }
 .ms-login-card .cm-input:focus { background: var(--surface); border-color: var(--accent); }
@@ -466,7 +470,7 @@ button, input, select, textarea { font-family: inherit; }
 .ms-demo-btn strong { display: block; font-size: 14px; }
 .ms-demo-btn small { display: block; font-size: 11.5px; color: var(--muted); }
 .ms-demo-check { display: none; position: absolute; left: 5px; top: 5px; color: var(--accent); }
-.ms-demo-check .icon { width: 14px; height: 14px; }
+.ms-demo-check .icon { font-size: 13px; width: 1em; height: 1em; --hms-weight: 720; }
 .ms-demo-btn[aria-pressed="true"] .ms-demo-check { display: grid; }
 .ms-demo-btn[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-soft); }
 @media (hover: hover) { .ms-demo-btn:hover { border-color: var(--accent); transform: translateY(-1px); } }
@@ -493,7 +497,7 @@ button, input, select, textarea { font-family: inherit; }
 /* ── Toasts ── */
 .toasts { position: fixed; inset-block-end: 20px; inset-inline-end: 20px; z-index: var(--z-toast, 80); width: min(380px, calc(100vw - 32px)); display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
 .toasts > * { pointer-events: auto; }
-.ms-toast-ico { flex: none; margin-top: 2px; }
+.ms-toast-ico { flex: none; display: inline-flex; margin-top: 2px; }
 .toast-ok .ms-toast-ico { color: var(--success); }
 .toast-fail .ms-toast-ico { color: var(--sale); }
 
@@ -599,7 +603,7 @@ button, input, select, textarea { font-family: inherit; }
   #mobile-summary > span { display: grid; justify-items: center; gap: 4px; width: 100%; }
   #mobile-summary > span + span { border-inline-start: 1px solid #ffffff38; }
   #mobile-summary strong { font-size: 23px; line-height: 26px; }
-  #mobile-summary .icon { width: 26px; height: 26px; padding: 4px; border-radius: 50%; background: #ffffff26; transition: transform .2s; }
+  #mobile-summary .icon { font-size: 15px; width: 26px; height: 26px; padding: 0; border-radius: 50%; background: #ffffff26; --hms-weight: 560; transition: transform .2s; }
   #mobile-summary .ms-stats-more .icon { transform: rotate(-90deg); }
   #mobile-summary[aria-expanded="true"] .icon { transform: rotate(90deg); }
   #mobile-summary[aria-expanded="false"] + #shop-stats { display: none; }
