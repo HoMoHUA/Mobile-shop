@@ -493,7 +493,8 @@
             <div class="ms-topbar-actions">
               <button type="button" class="cm-btn cm-btn--line cm-btn--sm el ms-btn-hide-sm" id="top-probe">${ICONS.shield}<span>تست ۴۰۴</span></button>
               ${themeBtnHtml()}
-              <button type="button" class="cm-btn cm-btn--sm el" id="top-new-order">${ICONS.plus}<span class="ms-btn-txt-hide">پذیرش جدید</span></button>
+              <button type="button" class="cm-btn cm-btn--line cm-btn--icon el" id="mobile-logout" aria-label="خروج">${ICONS.logout}</button>
+              <button type="button" class="cm-btn cm-btn--sm el" id="top-new-order" aria-label="پذیرش جدید">${ICONS.plus}<span class="ms-btn-txt-hide">پذیرش جدید</span></button>
             </div>
           </header>
           <main class="ms-main">${bodyHtml}</main>
@@ -576,11 +577,12 @@
         query: '', statusFilter: 'all', slaFilter: 'all', loadError: '', modalSms: null,
         modalReceipt: false, modalProbe: false, modalCancelConfirm: false, probeResult: null, probeId: '' });
       toastHost?.replaceChildren();
-      document.getElementById('ms-island')?.setAttribute('hidden', '');
+      dismissIsland();
       navigate('/login', true);
     };
     document.getElementById('btn-logout')?.addEventListener('click', doLogout);
     document.getElementById('dock-logout')?.addEventListener('click', doLogout);
+    document.getElementById('mobile-logout')?.addEventListener('click', doLogout);
     requestAnimationFrame(positionNavPill);
     bindNewOrderSheet();
     bindSmsModal(rerenderCurrent);
@@ -892,6 +894,13 @@
       </div>` : '';
 
     const bodyHtml = `
+      <button type="button" id="mobile-summary" aria-expanded="false" aria-controls="shop-stats">
+        <span><strong>${faNum(active)}</strong>فعال</span>
+        <span><strong>${faNum(ready)}</strong>آماده تحویل</span>
+        <span><strong>${faNum(overdue)}</strong>تاخیر</span>
+        <span class="ms-stats-more">${ICONS.chevron}<span>گزارش</span></span>
+      </button>
+      <div id="shop-stats">
       ${signalsStripHtml()}
       <section class="hero-frame lvl-${heroLvl}">
         <div class="hero">
@@ -940,11 +949,12 @@
         </div>
       </section>
 
+      </div>
       <section class="ms-toolbar" aria-label="جستجو و فیلتر">
         <div class="ms-search-row">
           <div class="ms-search-box">
             ${ICONS.search}
-            <input id="search-input" class="cm-input" type="search" inputmode="search" placeholder="جستجو: مشتری، مدل گوشی، کد یا IMEI..." value="${esc(state.query)}">
+            <input id="search-input" class="cm-input" type="search" inputmode="search" aria-label="جستجوی مشتری، مدل گوشی، کد سفارش یا IMEI" placeholder="جستجوی مشتری، گوشی یا کد" value="${esc(state.query)}">
             <span class="ms-kbd ms-mono">/</span>
           </div>
           <div class="ms-sel-wrap">
@@ -981,7 +991,7 @@
       ${errHtml}
       ${state.loading || state.loadError ? '' : renderOrdersContainer()}`;
 
-    appEl.innerHTML = renderNavShell(state.viewMode, bodyHtml, 'داشبورد سفارش ها');
+    appEl.innerHTML = renderNavShell(state.viewMode, bodyHtml, 'سفارش ها');
     bindShell();
     bindOrderGridEvents();
     bindChipsEvents();
@@ -998,6 +1008,10 @@
     document.getElementById('kpi-card-active')?.addEventListener('click', async () => { state.statusFilter = 'all'; state.slaFilter = 'all'; await refreshOrdersPartial(); });
     document.getElementById('kpi-card-ready')?.addEventListener('click', async () => { state.statusFilter = state.statusFilter === 'ready' ? 'all' : 'ready'; state.slaFilter = 'all'; await refreshOrdersPartial(); });
     document.getElementById('kpi-card-overdue')?.addEventListener('click', async () => { state.slaFilter = state.slaFilter === 'overdue' ? 'all' : 'overdue'; state.statusFilter = 'all'; await refreshOrdersPartial(); });
+    const summary = document.getElementById('mobile-summary');
+    summary.addEventListener('click', () => {
+      summary.setAttribute('aria-expanded', String(summary.getAttribute('aria-expanded') !== 'true'));
+    });
     const searchInput = document.getElementById('search-input');
     searchInput?.addEventListener('input', () => {
       state.query = searchInput.value;
