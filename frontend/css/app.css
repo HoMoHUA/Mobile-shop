@@ -281,12 +281,12 @@ button, input, select, textarea { font-family: inherit; }
 .ms-kb-dot.is-active { width: 18px; background: var(--accent); }
 .ms-kb-pos { font-variant-numeric: tabular-nums; }
 .ms-kanban { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; overflow-x: auto; padding-bottom: 6px; }
-.ms-kb-col { background: var(--surface-2); border-radius: var(--radius-22); padding: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; border-top: 3px solid var(--line); }
-.ms-kb-col.kb-st-pending { border-top-color: #94a3b8; }
-.ms-kb-col.kb-st-diagnosing { border-top-color: #38bdf8; }
-.ms-kb-col.kb-st-waiting_parts { border-top-color: #f59e0b; }
-.ms-kb-col.kb-st-repairing { border-top-color: #8b5cf6; }
-.ms-kb-col.kb-st-ready { border-top-color: #10b981; }
+.ms-kb-col { position: relative; background: var(--surface-2); border-radius: var(--radius-22); padding: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; overflow: hidden; box-shadow: inset 0 3px 0 0 var(--kb-accent, var(--line)); }
+.ms-kb-col.kb-st-pending { --kb-accent: #94a3b8; }
+.ms-kb-col.kb-st-diagnosing { --kb-accent: #38bdf8; }
+.ms-kb-col.kb-st-waiting_parts { --kb-accent: #f59e0b; }
+.ms-kb-col.kb-st-repairing { --kb-accent: #8b5cf6; }
+.ms-kb-col.kb-st-ready { --kb-accent: #10b981; }
 .ms-kb-list { display: flex; flex-direction: column; gap: 10px; }
 .ms-kb-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .ms-kb-title { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 800; }
@@ -509,7 +509,7 @@ button, input, select, textarea { font-family: inherit; }
   .ms-kb-bar { display: flex; }
   .ms-kanban { display: flex; flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 2px; gap: 12px; padding: 2px 2px 10px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .ms-kanban::-webkit-scrollbar { display: none; }
-  .ms-kb-col { flex: 0 0 minmax(280px, 44%); scroll-snap-align: start; scroll-snap-stop: always; }
+  .ms-kb-col { flex: 0 0 minmax(280px, 44%); scroll-snap-align: start; }
 }
 @media (max-width: 899px) {
   :root { --sidebar: 0px !important; }

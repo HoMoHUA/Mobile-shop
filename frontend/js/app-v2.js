@@ -1202,6 +1202,7 @@
     const cols = Array.from(board.querySelectorAll('[data-kb-col]'));
     const posEl = document.getElementById('ms-kb-pos');
     let activeStage = FLOW_STAGES[0];
+    let lockUntil = 0;
     const setActive = (stKey, scrollPill = true) => {
       if (stKey === activeStage && !scrollPill) return;
       const changed = stKey !== activeStage;
@@ -1225,14 +1226,19 @@
       const key = p.dataset.kbJump;
       const col = board.querySelector(`[data-kb-col="${key}"]`);
       if (!col) return;
+      lockUntil = Date.now() + 700;
       setActive(key, true);
       const delta = col.getBoundingClientRect().right - board.getBoundingClientRect().right;
-      board.scrollBy({ left: delta, behavior: 'smooth' });
+      board.scrollBy({ left: delta, behavior: reducedMotion() ? 'auto' : 'smooth' });
+      setTimeout(() => {
+        const rem = col.getBoundingClientRect().right - board.getBoundingClientRect().right;
+        if (Math.abs(rem) > 6) board.scrollBy({ left: rem, behavior: 'auto' });
+      }, 420);
     }));
     let raf = 0;
     const syncFromScroll = () => {
       raf = 0;
-      if (!cols.length) return;
+      if (Date.now() < lockUntil || !cols.length) return;
       const boardRight = board.getBoundingClientRect().right;
       let best = cols[0];
       let bestDist = Infinity;
@@ -1243,6 +1249,7 @@
       if (best?.dataset.kbCol && best.dataset.kbCol !== activeStage) setActive(best.dataset.kbCol, true);
     };
     board.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(syncFromScroll); }, { passive: true });
+    board.addEventListener('scrollend', () => { lockUntil = 0; }, { passive: true });
   }
 
   function bindOrderGridEvents() {
