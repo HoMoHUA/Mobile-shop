@@ -622,25 +622,24 @@
             </div>
           </section>
           <section class="ms-login-card rv">
-            <div class="ms-between">
-              <div>
-                <h2 class="ms-login-h">ورود به پنل</h2>
-                <div class="ms-small ms-muted">موبایل شاپ · HM7 Panel v1.4</div>
-              </div>
+            <header class="ms-login-brand">
+              <span class="ms-app-mark" aria-hidden="true">${ICONS.phone}${ICONS.check}</span>
+              <div class="ms-grow"><strong>موبایل شاپ</strong><small>مدیریت تعمیرگاه موبایل</small></div>
               ${themeBtnHtml()}
-            </div>
+            </header>
+            <h2 class="ms-login-h">ورود به تعمیرگاه</h2>
             ${errMsg ? `<div class="notice notice-fail" role="alert">${ICONS.warn}<span>${esc(errMsg)}</span></div>` : ''}
             <form id="login-form" novalidate class="ms-col-stack">
-              <div class="ms-field"><label for="username">نام کاربری</label><input id="username" class="cm-input" autocomplete="username" placeholder="مثلاً aryan" required></div>
-              <div class="ms-field"><label for="password">رمز عبور</label><input id="password" type="password" class="cm-input" autocomplete="current-password" placeholder="••••••••" required></div>
-              <button type="submit" class="cm-btn cm-btn--block el" id="login-submit">ورود به تعمیرگاه</button>
+              <div class="ms-field"><label for="username">نام کاربری</label><input id="username" class="cm-input" autocomplete="username" autocapitalize="none" spellcheck="false" enterkeyhint="next" dir="auto" required></div>
+              <div class="ms-field"><label for="password">رمز عبور</label><input id="password" type="password" class="cm-input" autocomplete="current-password" enterkeyhint="go" dir="ltr" required></div>
+              <button type="submit" class="cm-btn cm-btn--block el" id="login-submit">ورود به پنل ${ICONS.arrowLeft}</button>
             </form>
             <div class="ms-demo-wrap">
-              <p class="ms-small ms-muted ms-mb-12">حساب های دمو (کلیک برای پر کردن فرم):</p>
+              <p class="ms-demo-title">انتخاب حساب آزمایشی</p>
               <div class="ms-demo-list">
-                <button type="button" class="ms-demo-btn rv" data-u="aryan" data-p="Aryan@1405"><div><strong>تعمیرگاه موبایل آرین (مشهد)</strong><small>مدیر · ۱۰ سفارش نمونه (شناسه ۱ تا ۱۰)</small></div><span class="ms-demo-user ms-mono">aryan</span></button>
-                <button type="button" class="ms-demo-btn rv" data-u="pars" data-p="Pars@1405"><div><strong>مرکز تخصصی دیجیتال پارس (تهران)</strong><small>مدیر · ۷ سفارش مجزا (شناسه ۱۱ تا ۱۷)</small></div><span class="ms-demo-user ms-mono">pars</span></button>
-                <button type="button" class="ms-demo-btn rv" data-u="sara" data-p="Tech@1405"><div><strong>سارا کریمی — تکنسین آرین</strong><small>دسترسی فقط به سفارش های آرین</small></div><span class="ms-demo-user ms-mono">sara</span></button>
+                <button type="button" class="ms-demo-btn rv" data-u="aryan" data-p="Aryan@1405" aria-pressed="false"><span class="ms-demo-icon">${ICONS.phone}</span><span><strong>آرین</strong><small>مدیر · مشهد</small></span><span class="ms-demo-check">${ICONS.check}</span></button>
+                <button type="button" class="ms-demo-btn rv" data-u="pars" data-p="Pars@1405" aria-pressed="false"><span class="ms-demo-icon">${ICONS.phone}</span><span><strong>پارس</strong><small>مدیر · تهران</small></span><span class="ms-demo-check">${ICONS.check}</span></button>
+                <button type="button" class="ms-demo-btn rv" data-u="sara" data-p="Tech@1405" aria-pressed="false"><span class="ms-demo-icon">${ICONS.wrench}</span><span><strong>آرین</strong><small>تکنسین · سارا</small></span><span class="ms-demo-check">${ICONS.check}</span></button>
               </div>
             </div>
           </section>
@@ -650,8 +649,12 @@
     document.querySelectorAll('.ms-demo-btn').forEach((btn) => btn.addEventListener('click', () => {
       document.getElementById('username').value = btn.getAttribute('data-u');
       document.getElementById('password').value = btn.getAttribute('data-p');
-      document.getElementById('login-submit').focus();
+      document.querySelectorAll('.ms-demo-btn').forEach(item => item.setAttribute('aria-pressed', String(item === btn)));
+      document.getElementById('login-submit').focus({ preventScroll: true });
     }));
+    document.getElementById('login-form').addEventListener('input', () => {
+      document.querySelectorAll('.ms-demo-btn').forEach(item => item.setAttribute('aria-pressed', 'false'));
+    });
     document.getElementById('login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const submit = document.getElementById('login-submit');
@@ -662,7 +665,7 @@
       try {
         const data = await api('/api/auth/login', { method: 'POST', body: { username, password } });
         state.user = data.user; state.shop = data.shop; state.page = 'orders';
-        toast(`خوش آمدید، ${data.user.full_name}`);
+        dismissIsland();
         navigate('/', true);
       } catch (err) { renderLoginPage(err.message); }
     });
