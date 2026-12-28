@@ -145,7 +145,7 @@
       wrap.id = 'ms-island-wrap';
       wrap.className = 'ms-island-wrap';
       wrap.innerHTML = `
-        <div class="hm7-island" id="ms-island" data-hm7="island" aria-hidden="true" hidden>
+        <div class="hm7-island" id="ms-island" data-hm7="island" role="status" aria-atomic="true" hidden>
           <span class="hm7-island__lead"></span>
           <span class="hm7-island__text"></span>
           <span class="hm7-island__aux"></span>
@@ -158,21 +158,45 @@
   }
 
   let islandTimer = null;
-  function pulseIsland(text, tone = 'ok') {
-    if (!state.islandEnabled) return;
-    const isl = ensureIsland();
-    if (!isl) return;
+  function dismissIsland() {
     clearTimeout(islandTimer);
-    const toneVal = tone === 'fail' ? 'fail' : tone === 'warn' ? 'warn' : 'ok';
-    try {
-      const estW = Math.min(340, Math.max(200, Math.ceil(String(text || '').length * 9.5) + 84));
-      isl.show({ lead: tone === 'fail' ? '!' : '✓', text, aux: '', width: estW, tone: toneVal });
-      islandTimer = setTimeout(() => { try { isl.hide(); } catch (_) {} }, 2300);
-    } catch (_) {}
+    islandCtrl?.hide();
+  }
+
+  function pulseIsland(text, tone = 'ok') {
+    if (!state.islandEnabled || toastHost?.childElementCount) return false;
+    const isl = ensureIsland();
+    if (!isl) return false;
+    const el = document.getElementById('ms-island');
+    // Intrinsic measurement includes the actual Persian glyphs, icon, gap and padding.
+    const sample = el.cloneNode(false);
+    sample.removeAttribute('id');
+    sample.removeAttribute('data-hm7');
+    sample.removeAttribute('role');
+    sample.className = 'hm7-island ms-island-measure';
+    sample.setAttribute('aria-hidden', 'true');
+    sample.hidden = false;
+    const lead = el.querySelector('.hm7-island__lead').cloneNode(false);
+    const label = el.querySelector('.hm7-island__text').cloneNode(false);
+    label.textContent = text;
+    sample.append(lead, label);
+    el.parentElement.append(sample);
+    const width = Math.ceil(sample.getBoundingClientRect().width) + 3;
+    sample.remove();
+    if (width > Math.min(420, el.parentElement.clientWidth)) return false;
+    // HM7 marks its controller open before the blob and width timers have fired.
+    if (isl.state === 'pill' && (el.dataset.phase !== 'pill' || el.offsetWidth <= 62)) isl.hide();
+    clearTimeout(islandTimer);
+    el.classList.remove('is-ring', 'is-bump');
+    isl.show({ lead: tone === 'ok' ? '✓' : '!', text, aux: '', width, tone });
+    islandTimer = setTimeout(dismissIsland, 2300);
+    return true;
   }
 
   function toast(text, isErr = false) {
     if (!toastHost) return;
+    if (!isErr && pulseIsland(text)) return;
+    dismissIsland();
     while (toastHost.children.length >= 4) toastHost.firstElementChild.remove();
     const el = document.createElement('div');
     el.className = 'toast ' + (isErr ? 'toast-fail' : 'toast-ok');
@@ -187,7 +211,6 @@
     el.addEventListener('pointerup', e => { if (Math.abs(e.clientX - startX) > 56) el.remove(); });
     toastHost.appendChild(el);
     setTimeout(() => el.remove(), isErr ? 9000 : 5000);
-    if (!matchMedia('(max-width: 900px)').matches) pulseIsland(text, isErr ? 'fail' : 'ok');
   }
 
   function appPath(rel) { return BASE + (rel.startsWith('/') ? rel : '/' + rel); }

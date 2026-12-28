@@ -98,17 +98,23 @@ button, input, select, textarea { font-family: inherit; }
 
 /* ── Dynamic Island (fixed host at top center) ── */
 .ms-island-wrap {
-  position: fixed; top: 10px; inset-inline: 0; height: 0; z-index: calc(var(--z-toast, 80) + 6);
+  position: fixed; top: calc(10px + env(safe-area-inset-top)); inset-inline: 14px; height: 0; z-index: calc(var(--z-toast, 80) + 6);
   pointer-events: none; display: flex; justify-content: center;
 }
 .ms-island-wrap .hm7-island {
   position: relative; top: 0; left: auto; margin-left: 0;
   direction: rtl; text-align: start;
-  max-width: calc(100vw - 24px); padding: 0 12px;
+  --h: 36px; box-sizing: border-box; max-width: 100%; padding: 0 10px 0 14px; gap: 7px;
+  font-size: 13px; line-height: 1.6;
   pointer-events: none;
 }
 .ms-island-wrap .hm7-island__text { direction: rtl; unicode-bidi: plaintext; }
-.ms-island-wrap .hm7-island[data-phase="pill"] { pointer-events: auto; }
+.ms-island-wrap .hm7-island__aux:empty { display: none; }
+.ms-island-wrap .ms-island-measure {
+  position: absolute; visibility: hidden; width: max-content; max-width: none;
+}
+.ms-island-measure .hm7-island__text { flex: none; }
+.ms-island-wrap .hm7-island::before { box-shadow: 0 4px 16px rgb(0 0 0 / 18%); }
 .ms-island-wrap .hm7-island[data-tone="warn"] .hm7-island__lead { background: #ffbe4a; color: #14163a; }
 .ms-island-wrap .hm7-island[data-tone="fail"] .hm7-island__lead { background: #ff3b30; color: #fff; }
 
