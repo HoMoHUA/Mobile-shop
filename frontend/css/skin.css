@@ -1,87 +1,99 @@
-/* Mobile Shop v2 — HM7 (HarmonyOS) Skin with strict :root[data-theme=...] specificity */
+/* Mobile Shop v3 — HM7 Panel Skin (loaded after tokens.css + bundle.css) */
 :root[data-theme="light"] {
-  --bg: #eef0fb;
+  --bg: #eceefa;
   --surface: #ffffff;
-  --surface-2: #f6f7fe;
-  --chip: #e5e8fc;
-  --line: #d6daf2;
-  --line-strong: #bfc6ea;
-  --ink: #111433;
-  --ink-2: #2d325c;
-  --muted: #555b86;
-  --subtle: #787ea6;
+  --surface-2: #f4f5fd;
+  --chip: #e1e4fb;
+  --line: #d4d7ef;
+  --ink: #14163a;
+  --ink-rgb: 20, 22, 58;
+  --muted: #5b5f8a;
+  --subtle: #8a8db3;
   --accent: #2f33e6;
   --accent-hi: #4a4ff7;
-  --accent-deep: #1b1fb8;
-  --accent-soft: #e6e8ff;
+  --accent-deep: #171aa6;
+  --accent-soft: #e4e5fd;
   --accent-rgb: 47, 51, 230;
   --on-accent: #ffffff;
-  --ok: #047857;
-  --ok-soft: #dcfce7;
-  --ok-line: #86efac;
-  --warn: #b45309;
-  --warn-soft: #fef3c7;
-  --warn-line: #fcd34d;
-  --danger: #b91c1c;
-  --danger-soft: #fee2e2;
-  --danger-line: #fca5a5;
-  --info: #0369a1;
-  --info-soft: #e0f2fe;
-  --info-line: #7dd3fc;
-  --glass-bg: rgba(255, 255, 255, 0.80);
+  --sale: #d0102a;
+  --sale-soft: #fff0f2;
+  --sale-rgb: 208, 16, 42;
+  --success: #067a66;
+  --success-soft: #ddf5ef;
+  --warning: #b45309;
+  --warning-soft: #fff1dc;
+  --warning-rgb: 180, 83, 9;
+  --hm7-rv-core: 112, 122, 255;
+  --hm7-rv-mid: 120, 130, 252;
+  --hm7-rv-deep: 47, 51, 230;
+  --hm7-rv-glow: 47, 51, 230;
+  --glass-fill: rgba(255, 255, 255, 0.78);
   --edge-tint: color-mix(in srgb, var(--bg) 68%, transparent);
-  --stage-grad: linear-gradient(135deg, #2327dc 0%, #3b40f5 52%, #5944f2 100%);
-  --shadow-sm: 0 1px 2px rgba(17, 20, 51, 0.05), 0 4px 12px -6px rgba(17, 20, 51, 0.12);
-  --shadow-md: 0 2px 6px rgba(17, 20, 51, 0.06), 0 16px 34px -18px rgba(47, 51, 230, 0.24);
-  --shadow-stage: 0 20px 44px -22px rgba(35, 39, 220, 0.55);
+  --sidebar: 256px;
   color-scheme: light;
 }
 
 :root[data-theme="dark"] {
-  --bg: #080a19;
-  --surface: #11142d;
-  --surface-2: #181c3b;
-  --chip: #1e234a;
-  --line: #272d59;
-  --line-strong: #3a427a;
-  --ink: #eef0ff;
-  --ink-2: #ced2f5;
-  --muted: #9aa0cb;
-  --subtle: #7880b2;
-  --accent: #7f85ff;
-  --accent-hi: #a0a5ff;
-  --accent-deep: #4f54e8;
-  --accent-soft: #1d2254;
-  --accent-rgb: 127, 133, 255;
-  --on-accent: #090b1d;
-  --ok: #34d399;
-  --ok-soft: #0c2e26;
-  --ok-line: #10b981;
-  --warn: #fbbf24;
-  --warn-soft: #31230a;
-  --warn-line: #d97706;
-  --danger: #f87171;
-  --danger-soft: #36131c;
-  --danger-line: #dc2626;
-  --info: #38bdf8;
-  --info-soft: #0d2538;
-  --info-line: #0284c7;
-  --glass-bg: rgba(17, 20, 45, 0.80);
+  --bg: #090a1b;
+  --surface: #11132d;
+  --surface-2: #171a3a;
+  --chip: #1b1e45;
+  --line: #23264c;
+  --ink: #e8e9ff;
+  --ink-rgb: 232, 233, 255;
+  --muted: #9a9ecd;
+  --subtle: #6b6f9e;
+  --accent: #9a9eff;
+  --accent-hi: #b4b7ff;
+  --accent-deep: #5a5ee8;
+  --accent-soft: #1d2054;
+  --accent-rgb: 154, 158, 255;
+  --on-accent: #090a1b;
+  --sale: #ff6f7d;
+  --sale-soft: #3a1220;
+  --sale-rgb: 255, 111, 125;
+  --success: #6ff0d2;
+  --success-soft: #0d2e2a;
+  --warning: #ffbe4a;
+  --warning-soft: #33240c;
+  --warning-rgb: 255, 190, 74;
+  --hm7-rv-core: 255, 255, 255;
+  --hm7-rv-mid: 170, 180, 255;
+  --hm7-rv-deep: 120, 126, 255;
+  --hm7-rv-glow: 120, 126, 255;
+  --glass-fill: rgba(17, 19, 45, 0.78);
   --edge-tint: color-mix(in srgb, var(--bg) 68%, transparent);
-  --stage-grad: linear-gradient(135deg, #1b1fa8 0%, #2f33e6 52%, #4a35c9 100%);
-  --shadow-sm: inset 0 0 0 1px rgba(160, 165, 255, 0.08), 0 8px 20px -12px rgba(0, 0, 0, 0.65);
-  --shadow-md: inset 0 0 0 1px rgba(160, 165, 255, 0.14), 0 22px 44px -20px rgba(0, 0, 0, 0.78);
-  --shadow-stage: 0 22px 48px -22px rgba(0, 0, 0, 0.85);
+  --sidebar: 256px;
   color-scheme: dark;
 }
 
-/* Disable heavy infinite HM7 stage ribbon animation (perf + WCAG contrast rule) */
-:root .hm7-stage::before { display: none !important; }
-:root .hm7-stage {
-  background: var(--stage-grad) !important;
-  box-shadow: var(--shadow-stage) !important;
+/* Keep hero & cobalt stages crisp without heavy continuous ribbons */
+:root .hm7-stage::before,
+:root .hero::before {
+  display: none !important;
 }
-:root .hm7-btn--primary {
-  background: var(--accent) !important;
-  color: var(--on-accent) !important;
+
+:root .hero {
+  background: linear-gradient(155deg, #3b40ea 0%, var(--hm7-cobalt, #2f33e6) 52%, #1d20b5 100%) !important;
+}
+
+/* Keep hero tiles sharp with high contrast in both light & dark modes */
+:root .hero .tile {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: rgba(10, 12, 92, 0.32) !important;
+  border: 0;
+  text-align: start;
+  cursor: pointer;
+  font: inherit;
+  color: #fff;
+  transition: transform 0.25s var(--spring-ui), background 0.2s, box-shadow 0.2s;
+}
+:root .hero .tile:hover {
+  background: rgba(10, 12, 92, 0.44) !important;
+  transform: translateY(-2px);
+}
+:root .hero .tile.is-on {
+  background: rgba(255, 255, 255, 0.22) !important;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.78), 0 10px 24px -10px rgba(0, 0, 0, 0.35);
 }
