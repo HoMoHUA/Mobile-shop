@@ -497,7 +497,7 @@
               <button type="button" class="cm-btn cm-btn--sm el" id="top-new-order" aria-label="پذیرش جدید">${ICONS.plus}<span class="ms-btn-txt-hide">پذیرش جدید</span></button>
             </div>
           </header>
-          <main class="ms-main">${bodyHtml}</main>
+          <main class="ms-main" data-view="${esc(activeKey)}">${bodyHtml}</main>
           <footer class="ms-footer">
             <div class="ms-footer-inner">
               <span>موبایل شاپ · پنل ایزوله سفارش های تعمیرگاه</span>
@@ -738,30 +738,47 @@
     }).join('');
   }
 
+  function kanbanNavBarHtml() {
+    const pills = FLOW_STAGES.map((stKey, idx) => {
+      const cnt = state.orders.filter((o) => o.status === stKey).length;
+      return `<button type="button" class="ms-kb-pill ${idx === 0 ? 'is-active' : ''}" data-kb-jump="${stKey}" aria-pressed="${idx === 0}"><span class="ms-dot dot-${stKey}"></span><span>${esc(statusLabelOf(stKey))}</span><span class="ms-chip-cnt">${faNum(cnt)}</span></button>`;
+    }).join('');
+    const dots = FLOW_STAGES.map((stKey, idx) => `<span class="ms-kb-dot ${idx === 0 ? 'is-active' : ''}" data-kb-dot="${stKey}"></span>`).join('');
+    return `
+      <div class="ms-kb-bar" id="ms-kb-bar" aria-label="انتخاب ستون کانبان">
+        <div class="ms-kb-pills" role="group" aria-label="مراحل کانبان">${pills}</div>
+        <div class="ms-kb-meta">
+          <span id="ms-kb-pos" class="ms-kb-pos">${faNum(1)} از ${faNum(FLOW_STAGES.length)} · ${esc(statusLabelOf(FLOW_STAGES[0]))}</span>
+          <span class="ms-kb-dots" aria-hidden="true">${dots}</span>
+        </div>
+      </div>`;
+  }
+
   function ordersKanbanMarkup() {
     return FLOW_STAGES.map((stKey) => {
       const colOrders = state.orders.filter((o) => o.status === stKey);
       const nextSt = nextStageOf(stKey);
       const cards = colOrders.length ? colOrders.map((o) => `
-        <div class="ms-kb-card cm-card rv">
+        <article class="ms-kb-card cm-card" data-no-reveal>
           <div class="ms-between">
-            <span class="ms-code-btn"><bdi class="ms-code-ltr">#${esc(o.order_code)}</bdi></span>
+            <button type="button" class="ms-code-btn" data-copy="${esc(o.order_code)}" aria-label="کپی کد سفارش ${esc(o.order_code)}"><bdi class="ms-code-ltr">#${esc(o.order_code)}</bdi></button>
             <span class="ms-sla sla-${esc(o.sla.state)} ms-sla-inline">${esc(o.sla.label)}</span>
           </div>
           <div class="ms-kb-dev">${esc(o.device_brand)} ${esc(o.device_model)}</div>
-          <div class="ms-small ms-muted">${esc(o.customer_name)} · ${esc(o.issue_title)}</div>
+          <div class="ms-kb-sub">${esc(o.customer_name)} · ${esc(o.issue_title)}</div>
+          <div class="ms-kb-price">${fmtToman(o.estimated_cost)}</div>
           <div class="ms-kb-foot">
             <a class="cm-btn cm-btn--line cm-btn--xs el" href="${esc(appPath('/orders/' + o.id))}" data-order="${o.id}">جزئیات</a>
             ${nextSt ? `<button type="button" class="cm-btn cm-btn--xs el" data-advance-id="${o.id}" data-advance-to="${nextSt}"><span>به ${esc(statusLabelOf(nextSt))}</span>${ICONS.arrowLeft}</button>` : ''}
           </div>
-        </div>`).join('') : '<div class="ms-kb-empty">خالی</div>';
+        </article>`).join('') : '<div class="ms-kb-empty">سفارشی در این مرحله نیست</div>';
       return `
-        <div class="ms-kb-col">
+        <div class="ms-kb-col kb-st-${stKey}" data-kb-col="${stKey}">
           <div class="ms-kb-head">
             <div class="ms-kb-title"><span class="ms-dot dot-${stKey}"></span><span>${esc(statusLabelOf(stKey))}</span></div>
             <span class="ms-chip-cnt">${faNum(colOrders.length)}</span>
           </div>
-          ${cards}
+          <div class="ms-kb-list">${cards}</div>
         </div>`;
     }).join('');
   }
@@ -827,7 +844,7 @@
 
   function renderOrdersContainer() {
     if (state.viewMode === 'kanban') {
-      return `<section class="ms-kanban" id="orders-grid" aria-label="بورد کانبان">${ordersKanbanMarkup()}</section>`;
+      return `${kanbanNavBarHtml()}<section class="ms-kanban" id="orders-grid" aria-label="بورد کانبان">${ordersKanbanMarkup()}</section>`;
     }
     if (state.viewMode === 'table') {
       return `<section id="orders-grid" aria-label="جدول سفارش ها">${ordersTableMarkup()}</section>`;
@@ -1055,10 +1072,24 @@
     const grid = document.getElementById('orders-grid');
     const chips = document.getElementById('status-chips');
     const pipeHost = document.getElementById('pipe-host');
+    const mainEl = document.querySelector('.ms-main');
+    if (mainEl) mainEl.dataset.view = state.viewMode;
     if (grid && chips) {
-      if (state.viewMode === 'kanban') { grid.className = 'ms-kanban'; grid.innerHTML = ordersKanbanMarkup(); }
-      else if (state.viewMode === 'table') { grid.className = ''; grid.innerHTML = ordersTableMarkup(); }
-      else { grid.className = 'ms-orders-grid'; grid.innerHTML = ordersCardsMarkup(); }
+      const oldBar = document.getElementById('ms-kb-bar');
+      if (state.viewMode === 'kanban') {
+        grid.className = 'ms-kanban';
+        grid.innerHTML = ordersKanbanMarkup();
+        if (oldBar) oldBar.outerHTML = kanbanNavBarHtml();
+        else grid.insertAdjacentHTML('beforebegin', kanbanNavBarHtml());
+      } else if (state.viewMode === 'table') {
+        oldBar?.remove();
+        grid.className = '';
+        grid.innerHTML = ordersTableMarkup();
+      } else {
+        oldBar?.remove();
+        grid.className = 'ms-orders-grid';
+        grid.innerHTML = ordersCardsMarkup();
+      }
       chips.innerHTML = statusChipsMarkup();
       if (pipeHost) pipeHost.innerHTML = pipelineSvgBar();
       bindOrderGridEvents();
@@ -1087,7 +1118,61 @@
     return true;
   }
 
+  function bindKanbanNav() {
+    const board = document.getElementById('orders-grid');
+    const bar = document.getElementById('ms-kb-bar');
+    if (!board || !bar || !board.classList.contains('ms-kanban')) return;
+    const pillsWrap = bar.querySelector('.ms-kb-pills');
+    const pills = Array.from(bar.querySelectorAll('[data-kb-jump]'));
+    const dots = Array.from(bar.querySelectorAll('[data-kb-dot]'));
+    const cols = Array.from(board.querySelectorAll('[data-kb-col]'));
+    const posEl = document.getElementById('ms-kb-pos');
+    let activeStage = FLOW_STAGES[0];
+    const setActive = (stKey, scrollPill = true) => {
+      if (stKey === activeStage && !scrollPill) return;
+      const changed = stKey !== activeStage;
+      activeStage = stKey;
+      const idx = Math.max(0, FLOW_STAGES.indexOf(stKey));
+      pills.forEach((p) => {
+        const on = p.dataset.kbJump === stKey;
+        p.classList.toggle('is-active', on);
+        p.setAttribute('aria-pressed', String(on));
+        if (on && scrollPill && changed && pillsWrap) {
+          const pr = p.getBoundingClientRect();
+          const wr = pillsWrap.getBoundingClientRect();
+          const delta = (pr.left + pr.width / 2) - (wr.left + wr.width / 2);
+          pillsWrap.scrollBy({ left: delta, behavior: 'smooth' });
+        }
+      });
+      dots.forEach((d) => d.classList.toggle('is-active', d.dataset.kbDot === stKey));
+      if (posEl) posEl.textContent = `${faNum(idx + 1)} از ${faNum(FLOW_STAGES.length)} · ${statusLabelOf(stKey)}`;
+    };
+    pills.forEach((p) => p.addEventListener('click', () => {
+      const key = p.dataset.kbJump;
+      const col = board.querySelector(`[data-kb-col="${key}"]`);
+      if (!col) return;
+      setActive(key, true);
+      const delta = col.getBoundingClientRect().right - board.getBoundingClientRect().right;
+      board.scrollBy({ left: delta, behavior: 'smooth' });
+    }));
+    let raf = 0;
+    const syncFromScroll = () => {
+      raf = 0;
+      if (!cols.length) return;
+      const boardRight = board.getBoundingClientRect().right;
+      let best = cols[0];
+      let bestDist = Infinity;
+      cols.forEach((col) => {
+        const dist = Math.abs(col.getBoundingClientRect().right - boardRight);
+        if (dist < bestDist) { bestDist = dist; best = col; }
+      });
+      if (best?.dataset.kbCol && best.dataset.kbCol !== activeStage) setActive(best.dataset.kbCol, true);
+    };
+    board.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(syncFromScroll); }, { passive: true });
+  }
+
   function bindOrderGridEvents() {
+    bindKanbanNav();
     document.querySelectorAll('[data-order]').forEach((el) => el.addEventListener('click', (e) => { e.preventDefault(); navigate('/orders/' + el.getAttribute('data-order')); }));
     document.querySelectorAll('[data-copy]').forEach((el) => el.addEventListener('click', () => copyText(el.getAttribute('data-copy'), 'کد سفارش کپی شد')));
     document.querySelectorAll('[data-quick-sms]').forEach((el) => el.addEventListener('click', async () => {
