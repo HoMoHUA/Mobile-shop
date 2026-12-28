@@ -365,7 +365,43 @@ button, input, select, textarea { font-family: inherit; }
 .cm-set__row .ms-sel-wrap { min-width: 118px; width: auto; flex: none; }
 
 /* ── Modals / Dialogs / BottomSheet ── */
-.ms-overlay { z-index: 70; }
+.ms-overlay { z-index: 70; animation: ms-fade-in .2s var(--hm7-ease-out) backwards; }
+.ms-overlay .dialog { animation: ms-pop-in .28s var(--hm7-ease-spring) backwards; }
+
+/* ── Page & View Transitions (HM7 Spring Motion, CSP-safe) ── */
+@keyframes ms-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ms-pop-in { from { opacity: 0; transform: translate3d(0, 12px, 0) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes ms-page-fade { from { opacity: 0; transform: translate3d(0, 14px, 0) scale(.992); } to { opacity: 1; transform: none; } }
+@keyframes ms-page-forward { from { opacity: 0; transform: translate3d(-24px, 0, 0) scale(.988); } to { opacity: 1; transform: none; } }
+@keyframes ms-page-back { from { opacity: 0; transform: translate3d(24px, 0, 0) scale(.988); } to { opacity: 1; transform: none; } }
+@keyframes ms-page-tab-next { from { opacity: 0; transform: translate3d(-18px, 0, 0); } to { opacity: 1; transform: none; } }
+@keyframes ms-page-tab-prev { from { opacity: 0; transform: translate3d(18px, 0, 0); } to { opacity: 1; transform: none; } }
+@keyframes ms-item-rise { from { opacity: 0; transform: translate3d(0, 12px, 0); } to { opacity: 1; transform: none; } }
+.ms-enter-fade { animation: ms-page-fade .3s var(--hm7-ease-out) backwards; }
+.ms-enter-forward { animation: ms-page-forward .34s var(--hm7-ease-spring) backwards; }
+.ms-enter-back { animation: ms-page-back .32s var(--hm7-ease-spring) backwards; }
+.ms-enter-tab-next { animation: ms-page-tab-next .28s var(--hm7-ease-out) backwards; }
+.ms-enter-tab-prev { animation: ms-page-tab-prev .28s var(--hm7-ease-out) backwards; }
+.ms-main[class*="ms-enter-"] .ms-orders-grid > .ms-card,
+.ms-main[class*="ms-enter-"] .ms-kanban > .ms-kb-col,
+.ms-main[class*="ms-enter-"] .ms-set-grid > .cm-set,
+.ms-main[class*="ms-enter-"] .ms-detail-grid > .ms-col-stack > section,
+.ms-main[class*="ms-enter-"] .cm-tablewrap {
+  animation: ms-item-rise .32s var(--hm7-ease-out) backwards;
+}
+.ms-main[class*="ms-enter-"] .ms-orders-grid > .ms-card:nth-child(2),
+.ms-main[class*="ms-enter-"] .ms-kanban > .ms-kb-col:nth-child(2),
+.ms-main[class*="ms-enter-"] .ms-set-grid > .cm-set:nth-child(2),
+.ms-main[class*="ms-enter-"] .ms-detail-grid > .ms-col-stack > section:nth-child(2) { animation-delay: 35ms; }
+.ms-main[class*="ms-enter-"] .ms-orders-grid > .ms-card:nth-child(3),
+.ms-main[class*="ms-enter-"] .ms-kanban > .ms-kb-col:nth-child(3),
+.ms-main[class*="ms-enter-"] .ms-detail-grid > .ms-col-stack > section:nth-child(3) { animation-delay: 70ms; }
+.ms-main[class*="ms-enter-"] .ms-orders-grid > .ms-card:nth-child(4),
+.ms-main[class*="ms-enter-"] .ms-kanban > .ms-kb-col:nth-child(4) { animation-delay: 105ms; }
+.ms-main[class*="ms-enter-"] .ms-orders-grid > .ms-card:nth-child(5),
+.ms-main[class*="ms-enter-"] .ms-kanban > .ms-kb-col:nth-child(5) { animation-delay: 140ms; }
+.ms-main[class*="ms-enter-"] .ms-orders-grid > .ms-card:nth-child(6) { animation-delay: 175ms; }
+.ms-login-screen.ms-enter-fade .login-wrap { animation: ms-page-fade .36s var(--hm7-ease-spring) backwards; }
 .cm-hsheet[data-hm7="sheet"] { max-height: min(92dvh, 840px); }
 .cm-hsheet__body .ms-col-stack { gap: 10px; }
 .cm-hsheet__body .cm-textarea { min-height: 74px; }

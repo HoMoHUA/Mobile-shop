@@ -58,6 +58,50 @@
   let islandCtrl = null;
   let edgeCtrl = null;
   let dockCtrl = null;
+  const VIEW_ORDER = { grid: 0, kanban: 1, table: 2, settings: 3 };
+  let lastRouteKey = null;
+  let lastSidePill = null;
+  let lastDockIdx = null;
+  let pendingTransition = '';
+  const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+  function captureNavState(nextKey) {
+    const sideNav = document.getElementById('side-nav');
+    const sidePill = document.getElementById('side-nav-pill');
+    if (sideNav && sidePill && sidePill.style.opacity !== '0') {
+      const nr = sideNav.getBoundingClientRect();
+      const pr = sidePill.getBoundingClientRect();
+      if (pr.height > 0) lastSidePill = { top: pr.top - nr.top, height: pr.height };
+    }
+    const dockBar = document.getElementById('dock-tabs');
+    if (dockBar) {
+      const items = Array.from(dockBar.querySelectorAll('.hm7-tabs__item'));
+      const cur = items.findIndex((el) => el.getAttribute('aria-current') === 'page');
+      if (cur >= 0) lastDockIdx = cur;
+    }
+    if (lastRouteKey === null) pendingTransition = 'fade';
+    else if (lastRouteKey === nextKey) pendingTransition = '';
+    else if (nextKey.startsWith('detail:') && !lastRouteKey.startsWith('detail:')) pendingTransition = 'forward';
+    else if (lastRouteKey.startsWith('detail:') && !nextKey.startsWith('detail:')) pendingTransition = 'back';
+    else if (nextKey === 'login' || lastRouteKey === 'login') pendingTransition = 'fade';
+    else if (nextKey.startsWith('orders:') && lastRouteKey.startsWith('orders:')) {
+      const [nv, ns] = nextKey.slice(7).split(':');
+      const [ov, os] = lastRouteKey.slice(7).split(':');
+      if (nv === ov) pendingTransition = os === 'loading' && ns === 'ready' ? 'fade' : '';
+      else pendingTransition = (VIEW_ORDER[nv] ?? 0) > (VIEW_ORDER[ov] ?? 0) ? 'tab-next' : 'tab-prev';
+    } else if (nextKey === 'settings' && lastRouteKey.startsWith('orders:')) {
+      pendingTransition = 'tab-next';
+    } else if (lastRouteKey === 'settings' && nextKey.startsWith('orders:')) {
+      pendingTransition = 'tab-prev';
+    } else {
+      pendingTransition = 'fade';
+    }
+    lastRouteKey = nextKey;
+  }
+
+  function enterClass() {
+    return pendingTransition ? `ms-enter-${pendingTransition}` : '';
+  }
 
   const ICONS = {
     phone: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>',
@@ -322,6 +366,11 @@
         setTimeout(() => guard.abort(), 450);
       }, true);
       let lastDockNav = 0;
+      const targetIdx = dockItems.findIndex(item => item.getAttribute('aria-current') === 'page');
+      const shouldSlideLens = !reducedMotion() && lastDockIdx !== null && targetIdx >= 0 && lastDockIdx !== targetIdx && lastDockIdx < dockItems.length && dockItems[lastDockIdx]?.id !== 'dock-new-order';
+      if (shouldSlideLens) {
+        dockItems.forEach((item, i) => item.classList.toggle('is-active', i === lastDockIdx));
+      }
       try {
         const lens = H.lensTabs(dockBar, {
           onChange: (idx) => {
@@ -351,6 +400,7 @@
           },
         });
         dockBar.querySelectorAll('.hm7-lens [id]').forEach(copy => copy.removeAttribute('id'));
+        if (shouldSlideLens) requestAnimationFrame(() => lens.select(targetIdx, true));
       } catch (_) {}
     }
     if (dockAcc && H.rim) try { H.rim(dockAcc, 'ring'); } catch (_) {}
@@ -497,7 +547,7 @@
               <button type="button" class="cm-btn cm-btn--sm el" id="top-new-order" aria-label="پذیرش جدید">${ICONS.plus}<span class="ms-btn-txt-hide">پذیرش جدید</span></button>
             </div>
           </header>
-          <main class="ms-main" data-view="${esc(activeKey)}">${bodyHtml}</main>
+          <main class="ms-main ${enterClass()}" data-view="${esc(activeKey)}">${bodyHtml}</main>
           <footer class="ms-footer">
             <div class="ms-footer-inner">
               <span>موبایل شاپ · پنل ایزوله سفارش های تعمیرگاه</span>
@@ -539,16 +589,29 @@
       ${renderCancelConfirmHtml()}`;
   }
 
-  function positionNavPill() {
+  function positionNavPill(animate = false) {
     const nav = document.getElementById('side-nav');
     const pill = document.getElementById('side-nav-pill');
     const cur = nav?.querySelector('.nav-item[aria-current="page"]');
     if (!nav || !pill || !cur) { if (pill) pill.style.opacity = '0'; return; }
     const nr = nav.getBoundingClientRect();
     const cr = cur.getBoundingClientRect();
+    const targetTop = cr.top - nr.top;
+    const targetH = cr.height;
+    const slideFrom = animate && !reducedMotion() && lastSidePill && Math.abs(lastSidePill.top - targetTop) > 1;
+    if (slideFrom) {
+      const prevTr = pill.style.transition;
+      pill.style.transition = 'none';
+      pill.style.opacity = '1';
+      pill.style.transform = `translateY(${lastSidePill.top.toFixed(1)}px)`;
+      pill.style.blockSize = `${lastSidePill.height.toFixed(1)}px`;
+      void pill.offsetWidth;
+      pill.style.transition = prevTr;
+    }
     pill.style.opacity = '1';
-    pill.style.transform = `translateY(${(cr.top - nr.top).toFixed(1)}px)`;
-    pill.style.blockSize = `${cr.height.toFixed(1)}px`;
+    pill.style.transform = `translateY(${targetTop.toFixed(1)}px)`;
+    pill.style.blockSize = `${targetH.toFixed(1)}px`;
+    lastSidePill = { top: targetTop, height: targetH };
   }
 
   function bindShell() {
@@ -583,7 +646,15 @@
     document.getElementById('btn-logout')?.addEventListener('click', doLogout);
     document.getElementById('dock-logout')?.addEventListener('click', doLogout);
     document.getElementById('mobile-logout')?.addEventListener('click', doLogout);
-    requestAnimationFrame(positionNavPill);
+    const didTransition = Boolean(pendingTransition);
+    requestAnimationFrame(() => positionNavPill(didTransition));
+    const mainEl = appEl.querySelector('.ms-main');
+    if (mainEl && didTransition) {
+      mainEl.addEventListener('animationend', (ev) => {
+        if (ev.target === mainEl) mainEl.classList.remove('ms-enter-fade', 'ms-enter-forward', 'ms-enter-back', 'ms-enter-tab-next', 'ms-enter-tab-prev');
+      }, { once: true });
+    }
+    pendingTransition = '';
     bindNewOrderSheet();
     bindSmsModal(rerenderCurrent);
     bindProbeModal();
@@ -605,9 +676,10 @@
 
   /* ── Login Page ── */
   function renderLoginPage(errMsg = '') {
+    captureNavState('login');
     resetFrameControllers();
     appEl.innerHTML = `
-      <main class="ms-login-screen">
+      <main class="ms-login-screen ${enterClass()}">
         <div class="login-wrap">
           <section class="hero-frame lvl-ok ms-login-hero-frame">
             <div class="hero ms-login-hero">
@@ -672,6 +744,7 @@
       } catch (err) { renderLoginPage(err.message); }
     });
     wireHM7(appEl);
+    pendingTransition = '';
   }
 
   let listVersion = 0;
@@ -888,6 +961,7 @@
   }
 
   function renderOrdersPage() {
+    captureNavState(`orders:${state.viewMode}:${state.loading ? 'loading' : 'ready'}`);
     resetFrameControllers();
     const s = state.slaSummary || {};
     const active = s.active ?? 0;
@@ -1406,6 +1480,7 @@
 
   /* ── Settings & Security Page (HM7 .cm-set) ── */
   function renderSettingsPage() {
+    captureNavState('settings');
     resetFrameControllers();
     const dk = currentTheme() === 'dark';
     const bodyHtml = `
@@ -1485,6 +1560,7 @@
 
   /* ── Order Detail Page (HM7 .group + .row + .lamp + .meter + .ring) ── */
   function renderOrderError(err) {
+    captureNavState(`detail:err:${err.status || 0}`);
     resetFrameControllers();
     state.currentOrder = null;
     const missing = err.status === 404;
@@ -1505,8 +1581,9 @@
   }
 
   function renderOrderDetailPage() {
-    resetFrameControllers();
     const o = state.currentOrder; if (!o) return;
+    captureNavState(`detail:${o.id}`);
+    resetFrameControllers();
     if (!state.selectedStatus) state.selectedStatus = o.status;
     const statuses = (state.meta?.statuses || []).filter((s) => s.key !== 'cancelled');
     const allStatuses = state.meta?.statuses || [];
