@@ -75,6 +75,10 @@ async function run() {
     await mobile.tap('#dock-tabs > [data-view="table"]');
     await mobile.waitForSelector('#orders-table');
     verify(await mobile.isVisible('#orders-table'), 'touch selects table');
+    verify(await mobile.locator('.ms-table-link').first().evaluate(el => getComputedStyle(el).whiteSpace === 'nowrap'), 'table code stays on one line');
+    await mobile.locator('.ms-table-link').first().tap();
+    await mobile.waitForSelector('.ms-detail-grid');
+    verify(await mobile.locator('.ms-topbar-title').evaluate(el => el.scrollWidth <= el.clientWidth), 'mobile order number fits heading');
     assert.deepEqual(failures, []);
   } finally { await browser.close(); }
 }

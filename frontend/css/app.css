@@ -267,6 +267,14 @@ button, input, select, textarea { font-family: inherit; }
 .ms-kb-empty { text-align: center; padding: 18px 8px; color: var(--muted); font-size: 12.5px; border: 1px dashed var(--line); border-radius: var(--radius-14); }
 
 /* ── Data Table (.cm-tablewrap / .cm-table) ── */
+.ms-kb-card > .ms-between { flex-wrap: wrap; gap: 6px; }
+.ms-code-btn .ms-code-ltr, .ms-table-link, .ms-kb-card .ms-sla { white-space: nowrap; }
+.cm-table td:nth-child(2) { min-inline-size: 165px; }
+@media (max-width: 480px) {
+  .ms-topbar-left [data-nav] { width: 44px; padding: 0; flex: none; }
+  .ms-topbar-left [data-nav] > span:not(.gb-glow) { display: none; }
+  .ms-topbar-left:has([data-nav]) .ms-topbar-title { white-space: normal; font-size: 13px; }
+}
 .ms-table-link { color: var(--accent); font-weight: 700; text-decoration: none; }
 .ms-table-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 .cm-table td, .cm-table th { vertical-align: middle; }

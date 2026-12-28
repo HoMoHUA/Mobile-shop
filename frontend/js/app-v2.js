@@ -461,7 +461,7 @@
         <div class="workspace hm7-wash-scope">
           <header class="topbar ms-topbar hm7-pblur-host" id="ms-topbar">
             <div class="ms-topbar-left">
-              ${activeKey === 'detail' ? `<button type="button" class="cm-btn cm-btn--line cm-btn--sm el" data-nav="/">${ICONS.back}<span>بازگشت</span></button>` : ''}
+              ${activeKey === 'detail' ? `<button type="button" class="cm-btn cm-btn--line cm-btn--sm el" aria-label="بازگشت به سفارش ها" data-nav="/">${ICONS.back}<span>بازگشت</span></button>` : ''}
               <div class="ms-grow">
                 <div class="ms-topbar-title">${esc(pageTitle)}</div>
                 <div class="ms-topbar-sub">${subText}</div>
