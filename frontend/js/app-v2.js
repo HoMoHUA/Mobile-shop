@@ -639,9 +639,9 @@
             <div class="ms-demo-wrap">
               <p class="ms-demo-title">انتخاب حساب آزمایشی</p>
               <div class="ms-demo-list">
-                <button type="button" class="ms-demo-btn rv" data-u="aryan" data-p="Aryan@1405" aria-pressed="false"><span class="ms-demo-icon">${ICONS.phone}</span><span><strong>آرین</strong><small>مدیر · مشهد</small></span><span class="ms-demo-check">${ICONS.check}</span></button>
-                <button type="button" class="ms-demo-btn rv" data-u="pars" data-p="Pars@1405" aria-pressed="false"><span class="ms-demo-icon">${ICONS.phone}</span><span><strong>پارس</strong><small>مدیر · تهران</small></span><span class="ms-demo-check">${ICONS.check}</span></button>
-                <button type="button" class="ms-demo-btn rv" data-u="sara" data-p="Tech@1405" aria-pressed="false"><span class="ms-demo-icon">${ICONS.wrench}</span><span><strong>آرین</strong><small>تکنسین · سارا</small></span><span class="ms-demo-check">${ICONS.check}</span></button>
+                <button type="button" class="ms-demo-btn" data-no-reveal data-u="aryan" data-p="Aryan@1405" aria-pressed="false"><span class="ms-demo-icon">${ICONS.phone}</span><span><strong>آرین</strong><small>مدیر · مشهد</small></span><span class="ms-demo-check">${ICONS.check}</span></button>
+                <button type="button" class="ms-demo-btn" data-no-reveal data-u="pars" data-p="Pars@1405" aria-pressed="false"><span class="ms-demo-icon">${ICONS.phone}</span><span><strong>پارس</strong><small>مدیر · تهران</small></span><span class="ms-demo-check">${ICONS.check}</span></button>
+                <button type="button" class="ms-demo-btn" data-no-reveal data-u="sara" data-p="Tech@1405" aria-pressed="false"><span class="ms-demo-icon">${ICONS.wrench}</span><span><strong>آرین</strong><small>تکنسین · سارا</small></span><span class="ms-demo-check">${ICONS.check}</span></button>
               </div>
             </div>
           </section>
