@@ -1,7 +1,7 @@
 // Run against a local, freshly seeded demo. No credentials or writes to orders.
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
-const base = process.env.QA_BASE || 'http://127.0.0.1:8796';
+const base = process.env.QA_BASE || 'http://127.0.0.1:8000';
 assert.ok(['localhost', '127.0.0.1'].includes(new URL(base).hostname));
 
 async function run() {
